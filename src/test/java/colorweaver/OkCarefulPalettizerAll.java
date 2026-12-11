@@ -52,6 +52,7 @@ public class OkCarefulPalettizerAll extends ApplicationAdapter {
         final String targetDir = "samples/reducedOkCareful/"; //
 
 //        FileHandle[] hexes = Gdx.files.local("palettes/hex/").list(".hex");
+        FileHandle[] hexes = Gdx.files.local("palettes/latest/").list(".hex");
         FileHandle[] samples = {Gdx.files.local("samples/Mona_Lisa.jpg")
                 , Gdx.files.local("samples/Color_Guard.png")
                 , Gdx.files.local("samples/David.png")
@@ -97,10 +98,10 @@ public class OkCarefulPalettizerAll extends ApplicationAdapter {
 //        reducer.analyze(new Pixmap(Gdx.files.local("samples/other/IsometricTRPG.png")));
 
         // do everything
-//        for(FileHandle hex : hexes) {
+        for(FileHandle hex : hexes) {
 
         // just do the one in HexGenerator
-        FileHandle hex = Gdx.files.local("palettes/hex/"+HexGenerator.NAME+".hex");{
+//        FileHandle hex = Gdx.files.local("palettes/hex/"+HexGenerator.NAME+".hex");{
 
 //        FileHandle hex = Gdx.files.local("palettes/hex/IsometricTRPG.hex");{
 
