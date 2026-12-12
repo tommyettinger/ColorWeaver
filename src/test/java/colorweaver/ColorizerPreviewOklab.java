@@ -154,7 +154,7 @@ public class ColorizerPreviewOklab extends ApplicationAdapter {
 					| MathUtils.clamp((int)(centroids[2][i] / count + 0.5f), 0, 31);
 			mixingPalette.add(PaletteReducer.stretch(mix));
 		}
-		mixPalette(false, false);
+		mixPalette(false, true);
 		return this.palette;
 	}
 
@@ -197,7 +197,7 @@ public class ColorizerPreviewOklab extends ApplicationAdapter {
 					centroids[1][i] / count,
 					centroids[2][i] / count));
 		}
-		mixPalette(false, false);
+		mixPalette(false, true);
 		/*
 		Collections.sort(mixingPalette, hueComparator);
 		palette = new int[mixingPalette.size()];

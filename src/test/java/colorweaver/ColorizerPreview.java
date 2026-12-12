@@ -160,7 +160,7 @@ public class ColorizerPreview extends ApplicationAdapter {
 					| MathUtils.clamp((int)(centroids[2][i] / count + 0.5f), 0, 31);
 			mixingPalette.add(PaletteReducer.stretch(mix));//CIELABConverter.puff(mix)
 		}
-		mixPalette(false, false);
+		mixPalette(false, true);
 		/*
 		Collections.sort(mixingPalette, hueComparator);
 		palette = new int[mixingPalette.size()];
@@ -175,8 +175,8 @@ public class ColorizerPreview extends ApplicationAdapter {
 		PaletteReducer pr = new PaletteReducer(palette, oklabCarefulMetric);
 		double[][] centroids = new double[4][palette.length];
 		byte[] pm = pr.paletteMapping;
-		int index, mix;
-		double count;
+		int index;
+        double count;
 		double[][] oklabPalette = new double[palette.length][3];
 		for (int i = 1; i < palette.length; i++) {
 			PaletteReducer.fillOklab(oklabPalette[i], (palette[i] >>> 24)/255.0, (palette[i] >>> 16 & 255)/255.0, (palette[i] >>> 8 & 255)/255.0);
@@ -224,7 +224,7 @@ public class ColorizerPreview extends ApplicationAdapter {
 					centroids[1][i] / count,
 					centroids[2][i] / count));
 		}
-		mixPalette(false, false);
+		mixPalette(false, true);
 		/*
 		Collections.sort(mixingPalette, hueComparator);
 		palette = new int[mixingPalette.size()];

@@ -98,10 +98,10 @@ public class OkCarefulPalettizerAll extends ApplicationAdapter {
 //        reducer.analyze(new Pixmap(Gdx.files.local("samples/other/IsometricTRPG.png")));
 
         // do everything
-        for(FileHandle hex : hexes) {
+//        for(FileHandle hex : hexes) {
 
         // just do the one in HexGenerator
-//        FileHandle hex = Gdx.files.local("palettes/hex/"+HexGenerator.NAME+".hex");{
+        FileHandle hex = Gdx.files.local("palettes/hex/"+HexGenerator.NAME+".hex");{
 
 //        FileHandle hex = Gdx.files.local("palettes/hex/IsometricTRPG.hex");{
 
