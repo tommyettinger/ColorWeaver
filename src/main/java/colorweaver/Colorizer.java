@@ -1,5 +1,6 @@
 package colorweaver;
 
+import colorweaver.a8.A8PaletteReducer;
 import com.badlogic.gdx.math.MathUtils;
 
 import java.nio.charset.StandardCharsets;
@@ -4848,6 +4849,111 @@ public abstract class Colorizer extends Dimmer implements IColorizer {
         }
 
         return new Colorizer(reducer) {
+
+            @Override
+            public byte[] mainColors() {
+                return primary;
+            }
+
+            /**
+             * @return An array of grayscale or close-to-grayscale color indices, with the darkest first and lightest last.
+             */
+            @Override
+            public byte[] grayscale() {
+                return grays;
+            }
+
+            @Override
+            public byte brighten(byte voxel) {
+                return ramps[(voxel & 0xFF) % COUNT][3];
+            }
+
+            @Override
+            public byte darken(byte voxel) {
+                return ramps[(voxel & 0xFF) % COUNT][1];
+            }
+
+            @Override
+            public int dimmer(int brightness, byte voxel) {
+                return palette[ramps[(voxel & 0xFF) % COUNT][
+                        Math.max(0, Math.min(brightness, 3))] & 0xFF];
+            }
+
+            @Override
+            public int getShadeBit() {
+                return 0;
+            }
+
+            @Override
+            public int getWaveBit() {
+                return 0;
+            }
+        };
+    }
+
+    public static Colorizer arbitraryOklabColorizer(final int[] palette) {
+        final int COUNT = palette.length;
+        A8PaletteReducer reducer = new A8PaletteReducer(palette);
+
+        final byte[] primary = {
+                reducer.reduceIndex(0xFF0000FF), reducer.reduceIndex(0xFFFF00FF), reducer.reduceIndex(0x00FF00FF),
+                reducer.reduceIndex(0x00FFFFFF), reducer.reduceIndex(0x0000FFFF), reducer.reduceIndex(0xFF00FFFF)
+        }, grays = {
+                reducer.reduceIndex(0x000000FF), reducer.reduceIndex(0x444444FF), reducer.reduceIndex(0x888888FF),
+                reducer.reduceIndex(0xCCCCCCFF), reducer.reduceIndex(0xFFFFFFFF)
+        };
+        final int[] shrunk = new int[COUNT];
+        final byte[][] ramps = new byte[COUNT][4];
+        for (int i = 0; i < COUNT; i++) {
+
+            shrunk[i] = reducer.shrink(palette[i]);
+            ramps[i][2] = (byte)i;
+        }
+        for (int i = 0; i < COUNT; i++) {
+            if((palette[i] & 0xFF) == 0) {
+                ramps[i][0] = ramps[i][1] = ramps[i][3] = (byte)i;
+                continue;
+            }
+            int lab = shrunk[i];
+            float L1 = A8PaletteReducer.OKLAB[0][lab];
+            ramps[i][0] = grays[0];
+            ramps[i][1] = grays[0];
+            ramps[i][3] = grays[4];
+            int dimIndex = ramps[i][1] & 0xFF;
+            double lighter = Double.POSITIVE_INFINITY, dimmer = Double.POSITIVE_INFINITY, temp;
+            for (int j = 0; j < COUNT; j++) {
+                if(i == j || (palette[j] & 0xFF) == 0) continue;
+                int lab2 = shrunk[j];
+                float L2 = A8PaletteReducer.OKLAB[0][lab2];
+
+                if(L2 >= Math.min(L1 + 0.03, L1 * 1.06) && lighter > (temp = reducer.differenceAnalyzing(palette[i], palette[j])))
+                {
+                    lighter = temp;
+                    ramps[i][3] = (byte)j;
+                }
+                else if(L2 <= Math.max(L1 - 0.08, L1 * 0.84) && dimmer > (temp = reducer.differenceAnalyzing(palette[i], palette[j])))
+                {
+                    dimmer = temp;
+                    ramps[i][1] = (byte)j;
+                    dimIndex = j;
+                }
+            }
+            lighter = Math.max(A8PaletteReducer.OKLAB[0][shrunk[dimIndex]] - 0.1, A8PaletteReducer.OKLAB[0][shrunk[dimIndex]] * 0.8);
+            dimmer = Double.POSITIVE_INFINITY;
+            for (int j = 0; j < COUNT; j++) {
+                if (i == j || j == dimIndex || (palette[j] & 0xFF) == 0)
+                    continue;
+                float L2 = A8PaletteReducer.OKLAB[0][shrunk[j]];
+                if (L2 <= lighter && dimmer > (temp = reducer.differenceAnalyzing(palette[i], palette[j]))) {
+                    dimmer = temp;
+                    ramps[i][0] = (byte)j;
+                }
+            }
+        }
+
+        PaletteReducer pr = new PaletteReducer(reducer.paletteArray, PaletteReducer.oklabCarefulMetric);
+        pr.paletteMapping = reducer.paletteMapping;
+        return new Colorizer(pr) {
 
             @Override
             public byte[] mainColors() {
